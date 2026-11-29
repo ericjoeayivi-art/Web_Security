@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.log
+coverage/
+server/backups/daily/*
+server/backups/weekly/*
+server/backups/monthly/*
+server/config/google-service-account.json
