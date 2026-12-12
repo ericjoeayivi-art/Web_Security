@@ -46,7 +46,7 @@ create table if not exists public.user_roles (
 
 create table if not exists public.audit_logs (
   audit_id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id),
+  user_id uuid,
   action text not null,
   event_type text not null,
   table_name text,
@@ -62,7 +62,7 @@ create table if not exists public.audit_logs (
 
 create table if not exists public.security_events (
   event_id uuid primary key default gen_random_uuid(),
-  user_id uuid references auth.users(id),
+  user_id uuid,
   event_type text not null,
   severity text not null check (severity in ('info', 'low', 'medium', 'high', 'critical')),
   description text not null,
@@ -70,7 +70,8 @@ create table if not exists public.security_events (
   user_agent text,
   metadata jsonb not null default '{}'::jsonb,
   resolved boolean not null default false,
-  created_at timestamptz not null default now()
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
 );
 
 create table if not exists public.backup_records (
@@ -80,8 +81,9 @@ create table if not exists public.backup_records (
   storage_location text not null check (storage_location in ('supabase', 'google_drive', 'local')),
   file_size bigint not null default 0 check (file_size >= 0),
   checksum text,
-  created_by uuid references auth.users(id),
+  created_by uuid,
   created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
   backup_status text not null check (backup_status in ('pending', 'completed', 'failed')),
   verification_status text not null default 'not_verified'
     check (verification_status in ('not_verified', 'verified', 'failed', 'checksum_mismatch')),
@@ -97,7 +99,7 @@ create table if not exists public.backup_settings (
   google_drive_enabled boolean not null default false,
   supabase_enabled boolean not null default true,
   encryption_required boolean not null default true,
-  updated_by uuid references auth.users(id),
+  updated_by uuid,
   updated_at timestamptz not null default now()
 );
 
@@ -105,7 +107,7 @@ create table if not exists public.system_settings (
   setting_key text primary key,
   setting_value jsonb not null,
   description text,
-  updated_by uuid references auth.users(id),
+  updated_by uuid,
   updated_at timestamptz not null default now()
 );
 
@@ -115,6 +117,10 @@ create index if not exists idx_audit_logs_user on public.audit_logs(user_id);
 create index if not exists idx_audit_logs_timestamp on public.audit_logs(timestamp desc);
 create index if not exists idx_audit_logs_event_type on public.audit_logs(event_type);
 create index if not exists idx_security_events_created on public.security_events(created_at desc);
+create index if not exists idx_security_events_updated_at on public.security_events(updated_at);
 create index if not exists idx_security_events_severity on public.security_events(severity);
 create index if not exists idx_backup_records_created on public.backup_records(created_at desc);
+create index if not exists idx_backup_records_updated_at on public.backup_records(updated_at);
 create index if not exists idx_backup_records_status on public.backup_records(backup_status);
+create index if not exists idx_backup_settings_updated_at on public.backup_settings(updated_at);
+create index if not exists idx_system_settings_updated_at on public.system_settings(updated_at);

@@ -1,26 +1,29 @@
 import axios from 'axios';
 
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
+const apiBaseUrl = typeof window !== 'undefined'
+  && window.location.hostname === '127.0.0.1'
+  && configuredApiBaseUrl.includes('localhost')
+  ? configuredApiBaseUrl.replace('localhost', '127.0.0.1')
+  : configuredApiBaseUrl;
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
+  baseURL: apiBaseUrl,
   timeout: 10000,
+  withCredentials: true,
   headers: { 'Content-Type': 'application/json' }
 });
 
 api.interceptors.request.use((config) => {
-  try {
-    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-    if (!supabaseUrl) return config;
-
-    const storageKey = `sb-${new URL(supabaseUrl).hostname.split('.')[0]}-auth-token`;
-    const session = JSON.parse(localStorage.getItem(storageKey));
-
-    if (session?.access_token) {
-      config.headers.Authorization = `Bearer ${session.access_token}`;
+  const sessionValue = localStorage.getItem(`sb-${new URL(import.meta.env.VITE_SUPABASE_URL).hostname.split('.')[0]}-auth-token`);
+  if (sessionValue) {
+    try {
+      const session = JSON.parse(sessionValue);
+      if (session?.access_token) config.headers.Authorization = `Bearer ${session.access_token}`;
+    } catch {
+      // Leave the request unauthenticated if the session is malformed.
     }
-  } catch {
-    // No valid local session is available.
   }
-
   return config;
 });
 

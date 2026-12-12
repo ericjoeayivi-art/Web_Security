@@ -15,6 +15,26 @@ create trigger set_profiles_updated_at
 before update on public.profiles
 for each row execute function public.handle_updated_at();
 
+drop trigger if exists set_security_events_updated_at on public.security_events;
+create trigger set_security_events_updated_at
+before update on public.security_events
+for each row execute function public.handle_updated_at();
+
+drop trigger if exists set_backup_records_updated_at on public.backup_records;
+create trigger set_backup_records_updated_at
+before update on public.backup_records
+for each row execute function public.handle_updated_at();
+
+drop trigger if exists set_backup_settings_updated_at on public.backup_settings;
+create trigger set_backup_settings_updated_at
+before update on public.backup_settings
+for each row execute function public.handle_updated_at();
+
+drop trigger if exists set_system_settings_updated_at on public.system_settings;
+create trigger set_system_settings_updated_at
+before update on public.system_settings
+for each row execute function public.handle_updated_at();
+
 create or replace function public.create_profile_for_auth_user()
 returns trigger
 language plpgsql

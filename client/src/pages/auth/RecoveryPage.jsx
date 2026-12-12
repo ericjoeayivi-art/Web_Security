@@ -6,20 +6,20 @@ import { useAuth } from '../../context/AuthContext.jsx';
 export default function RecoveryPage() {
   const { resetPassword } = useAuth();
   const [email, setEmail] = useState('');
+  const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setMessage('');
     setError('');
-    setNotice('');
     setBusy(true);
     try {
-      await resetPassword(email.trim());
-      setNotice('If this account exists, a password-reset link has been sent.');
+      await resetPassword(email);
+      setMessage('If the account exists, a password reset email has been sent.');
     } catch (requestError) {
-      setError(requestError.message || 'Password reset request failed');
+      setError(requestError.message || 'Unable to request password recovery');
     } finally {
       setBusy(false);
     }
@@ -30,13 +30,13 @@ export default function RecoveryPage() {
       <section className="auth-card">
         <div className="brand-mark"><KeyRound size={28} /></div>
         <p className="eyebrow">Account recovery</p>
-        <h1>Reset password</h1>
+        <h1>Reset your password</h1>
+        {message && <div className="status-banner success">{message}</div>}
         {error && <div className="status-banner error">{error}</div>}
-        {notice && <div className="status-banner success">{notice}</div>}
         <form className="auth-form" onSubmit={handleSubmit}>
           <label htmlFor="email">Email address</label>
-          <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" />
-          <button type="submit" disabled={busy}>{busy ? 'Submitting…' : 'Send reset link'}</button>
+          <input id="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
+          <button type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset email'}</button>
         </form>
         <p className="auth-link"><Link to="/login">Back to login</Link></p>
       </section>

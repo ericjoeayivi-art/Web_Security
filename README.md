@@ -6,7 +6,9 @@ A database-driven React and Express information management system built around C
 
 - React/Vite frontend in `client/`
 - Express REST backend in `server/`
-- Supabase PostgreSQL and Supabase Auth
+- Supabase Authentication with mandatory TOTP or Gmail email OTP MFA
+- Supabase PostgreSQL operational storage and RBAC
+- Supabase-managed backups and optional Google Drive copies
 - PostgreSQL schema and RLS policies in `database/`
 - Security and operational documentation in `documentation/`
 
@@ -14,14 +16,22 @@ A database-driven React and Express information management system built around C
 
 - Node.js 20 or later
 - A Supabase project
-- PostgreSQL access through Supabase SQL Editor or Supabase CLI
 
 ## Initial setup
 
-1. Copy `.env.example` to `.env` and fill in real server-side values.
-2. Run `database/schema.sql`, `database/functions.sql`, `database/policies.sql`, and `database/seed.sql` in the Supabase SQL Editor.
-3. Run `npm install --workspaces`.
-4. Start the API with `npm run dev`.
-5. Start the frontend with `npm run dev:client`.
+Follow [the installation guide](documentation/installation.md) to configure Supabase,
+apply the database migrations, and create the first Administrator.
 
-No credentials or password values should be committed to Git.
+## Supabase setup
+
+Supabase is the primary database and authentication provider.
+
+1. Create a Supabase project.
+2. Configure email/password authentication and custom SMTP if email MFA is required.
+3. Execute `database/schema.sql`, `database/functions.sql`, `database/policies.sql`, and
+   `database/seed.sql` in the Supabase SQL Editor.
+4. Execute the Supabase migration files in `database/migrations/`.
+5. Configure the root `.env` using public and server-only Supabase values.
+6. Run `npm install --workspaces`, then start the API and frontend.
+
+For exact setup, MFA, role, backup, and deployment details, see the documentation folder.

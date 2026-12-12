@@ -19,8 +19,9 @@ export default function RegisterPage() {
 
     try {
       const result = await register(form.fullName.trim(), form.email.trim(), form.password);
-      if (result.session) navigate('/dashboard', { replace: true });
-      else setNotice('Registration received. Verify your email before signing in.');
+      setNotice(result.session
+        ? 'Registration complete. Sign in and complete two-factor authentication.'
+        : 'Registration received. Verify your email, then sign in and complete two-factor authentication.');
     } catch (requestError) {
       setError(requestError.message || 'Registration failed');
     } finally {
