@@ -51,5 +51,6 @@ production deployment:
   allowed automatically
 
 The client uses `/api` by default in production, so it shares the deployment domain
-with the API. Apply the Supabase schema and migrations before enabling production
-traffic.
+with the API. The frontend service rewrites client-side routes to `index.html`, so
+direct visits and page refreshes continue to work. Apply the Supabase schema and
+migrations before enabling production traffic.

@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { UserPlus } from 'lucide-react';
+import { Eye, EyeOff, UserPlus } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export default function RegisterPage() {
   const { register } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({ fullName: '', email: '', password: '' });
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -43,7 +44,12 @@ export default function RegisterPage() {
           <label htmlFor="email">Email address</label>
           <input id="email" type="email" value={form.email} onChange={(e) => setForm({...form, email: e.target.value})} required autoComplete="email" />
           <label htmlFor="password">Password</label>
-          <input id="password" type="password" value={form.password} onChange={(e) => setForm({...form, password: e.target.value})} required minLength={12} autoComplete="new-password" />
+          <div className="password-input-wrap">
+            <input id="password" type={showPassword ? 'text' : 'password'} value={form.password} onChange={(e) => setForm({...form, password: e.target.value})} required minLength={12} autoComplete="new-password" />
+            <button type="button" className="password-toggle" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Hide password' : 'Show password'} aria-pressed={showPassword}>
+              {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+            </button>
+          </div>
           <button type="submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button>
         </form>
         <p className="auth-link"><Link to="/login">Back to login</Link></p>
