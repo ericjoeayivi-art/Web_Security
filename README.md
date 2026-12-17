@@ -50,7 +50,7 @@ production deployment:
 - `CLIENT_ORIGIN` only when using a custom domain; Vercel deployment domains are
   allowed automatically
 
-The client uses `/api` by default in production, so it shares the deployment domain
-with the API. The frontend service rewrites client-side routes to `index.html`, so
-direct visits and page refreshes continue to work. Apply the Supabase schema and
-migrations before enabling production traffic.
+In production, the client always uses the same-domain `/api` route, even if
+`VITE_API_BASE_URL` is set for local development. The frontend service rewrites
+client-side routes to `index.html`, so direct visits and page refreshes continue to
+work. Apply the Supabase schema and migrations before enabling production traffic.

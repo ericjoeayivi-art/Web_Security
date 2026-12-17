@@ -112,7 +112,8 @@ npm run dev:client
 ```
 
 Open the frontend at `http://localhost:5173`. The API listens on port 5000 by default.
-If you change either origin, update `CLIENT_ORIGIN` and `VITE_API_BASE_URL` consistently.
+If you change either origin during local development, update `CLIENT_ORIGIN` and
+`VITE_API_BASE_URL` consistently. Production always uses the same-domain `/api` route.
 The API and PostgreSQL must remain running for login.
 
 ## 9. Backups
