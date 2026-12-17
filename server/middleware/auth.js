@@ -73,19 +73,20 @@ export async function authenticationMiddleware(req, res, next) {
       }
     }
 
-    req.user = {
-      id: profile.id,
-      email: profile.email,
-      fullName: profile.full_name,
-      mfaEnabled: assuranceLevel === 'aal2' || (profile.mfa_method === 'email' && hasRecentMfa),
-      mfaVerified: assuranceLevel === 'aal2' || (profile.mfa_method === 'email' && hasRecentMfa),
-      roles
-    };
     const verificationAge = profile.mfa_verified_at
       ? Date.now() - new Date(profile.mfa_verified_at).getTime()
       : Number.POSITIVE_INFINITY;
     const hasRecentMfa = verificationAge >= 0 && verificationAge <= 15 * 60 * 1000;
     const isMfaVerified = assuranceLevel === 'aal2' || (profile.mfa_method === 'email' && hasRecentMfa);
+
+    req.user = {
+      id: profile.id,
+      email: profile.email,
+      fullName: profile.full_name,
+      mfaEnabled: isMfaVerified,
+      mfaVerified: isMfaVerified,
+      roles
+    };
 
     req.auth = { userId, roles, permissions, assuranceLevel, isMfaVerified };
 

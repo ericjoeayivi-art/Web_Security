@@ -20,13 +20,22 @@ app.set('trust proxy', 1);
 app.use(helmet({
   crossOriginResourcePolicy: { policy: 'same-site' }
 }));
-const configuredClientOrigin = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
+const configuredClientOrigin = process.env.CLIENT_ORIGIN
+  || (process.env.NODE_ENV !== 'production' ? 'http://localhost:5173' : null);
+const vercelOrigins = [
+  process.env.VERCEL_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+].filter(Boolean).map((host) => `https://${host}`);
+const allowedClientOrigins = new Set([
+  configuredClientOrigin,
+  ...vercelOrigins
+].filter(Boolean));
 app.use(cors({
   origin(origin, callback) {
     const localAlias = process.env.NODE_ENV !== 'production'
       && configuredClientOrigin === 'http://localhost:5173'
       && origin === 'http://127.0.0.1:5173';
-    if (!origin || origin === configuredClientOrigin || localAlias) return callback(null, true);
+    if (!origin || allowedClientOrigins.has(origin) || localAlias) return callback(null, true);
     return callback(new Error('Origin is not allowed by CORS'));
   },
   credentials: true,

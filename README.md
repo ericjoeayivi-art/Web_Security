@@ -35,3 +35,20 @@ Supabase is the primary database and authentication provider.
 6. Run `npm install --workspaces`, then start the API and frontend.
 
 For exact setup, MFA, role, backup, and deployment details, see the documentation folder.
+
+## Vercel deployment
+
+The root `vercel.json` deploys the Vite client and Express API as Vercel Services on
+one domain. Configure these project environment variables in Vercel before the first
+production deployment:
+
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY` (server-only secret)
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_ANON_KEY` (public client key)
+- `CLIENT_ORIGIN` only when using a custom domain; Vercel deployment domains are
+  allowed automatically
+
+The client uses `/api` by default in production, so it shares the deployment domain
+with the API. Apply the Supabase schema and migrations before enabling production
+traffic.
