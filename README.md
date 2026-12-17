@@ -43,9 +43,10 @@ one domain. Configure these project environment variables in Vercel before the f
 production deployment:
 
 - `SUPABASE_URL`
+- `SUPABASE_ANON_KEY` (public client key)
 - `SUPABASE_SERVICE_ROLE_KEY` (server-only secret)
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY` (public client key)
+- Optional `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` values override the
+  corresponding `SUPABASE_*` values for the client build
 - `CLIENT_ORIGIN` only when using a custom domain; Vercel deployment domains are
   allowed automatically
 

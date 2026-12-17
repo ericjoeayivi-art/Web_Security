@@ -22,12 +22,16 @@ app.use(helmet({
 }));
 const configuredClientOrigin = process.env.CLIENT_ORIGIN
   || (process.env.NODE_ENV !== 'production' ? 'http://localhost:5173' : null);
+const deploymentClientOrigin = process.env.NODE_ENV === 'production'
+  && /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(configuredClientOrigin || '')
+  ? null
+  : configuredClientOrigin;
 const vercelOrigins = [
   process.env.VERCEL_URL,
   process.env.VERCEL_PROJECT_PRODUCTION_URL
 ].filter(Boolean).map((host) => `https://${host}`);
 const allowedClientOrigins = new Set([
-  configuredClientOrigin,
+  deploymentClientOrigin,
   ...vercelOrigins
 ].filter(Boolean));
 app.use(cors({
