@@ -1,10 +1,12 @@
 import axios from 'axios';
 import { supabaseUrl } from './supabase.js';
 
-const configuredApiBaseUrl = import.meta.env.PROD
-  ? '/api'
-  : import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api';
-const apiBaseUrl = typeof window !== 'undefined'
+const isLocalDevelopmentHost = typeof window !== 'undefined'
+  && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const configuredApiBaseUrl = isLocalDevelopmentHost
+  ? import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
+  : '/api';
+const apiBaseUrl = isLocalDevelopmentHost
   && window.location.hostname === '127.0.0.1'
   && configuredApiBaseUrl.includes('localhost')
   ? configuredApiBaseUrl.replace('localhost', '127.0.0.1')
