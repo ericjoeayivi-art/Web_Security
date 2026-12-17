@@ -9,3 +9,4 @@ server/backups/daily/*
 server/backups/weekly/*
 server/backups/monthly/*
 server/config/google-service-account.json
+.vercel
